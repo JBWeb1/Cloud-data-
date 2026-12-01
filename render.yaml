@@ -1,0 +1,30 @@
+# Render Blueprint: creates the web server and a PostgreSQL database together.
+# On render.com: New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: cloud-data
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloud-data-db
+          property: connectionString
+      # Render's internal database connection does not need SSL.
+      - key: DATABASE_SSL
+        value: "false"
+      # Render sits behind a proxy; this lets rate limits see real visitor IPs.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ALLOW_REGISTRATION
+        value: "true"
+
+databases:
+  - name: cloud-data-db
+    plan: free
+    databaseName: cloud_data
